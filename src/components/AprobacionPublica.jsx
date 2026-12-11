@@ -15,6 +15,7 @@ import RedIcon from './RedIcon.jsx';
 import CopyButton from './CopyButton.jsx';
 import { hashtagsACadena } from '../lib/textos.js';
 import DesignCarousel from './DesignCarousel.jsx';
+import HistorialCliente from './HistorialCliente.jsx';
 
 const ESTADO_LABEL = {
   borrador: 'Borrador',
@@ -91,7 +92,11 @@ export default function AprobacionPublica({ token }) {
       );
       setMotivoPanel(false);
       setMotivo('');
-      setPost((p) => (p ? { ...p, estado: data.estado } : p));
+      setPost((p) => (p ? {
+        ...p,
+        estado: data.estado,
+        historial: Array.isArray(data.historial) ? data.historial : p.historial,
+      } : p));
     } catch (err) {
       if (motivoTexto !== null) setMotivoError(err.message ?? 'No se pudo enviar.');
       else setError(err.message ?? 'No se pudo enviar la respuesta.');
@@ -375,6 +380,8 @@ export default function AprobacionPublica({ token }) {
           </footer>
         )}
       </article>
+
+      <HistorialCliente items={post.historial ?? []} titulo="Tus cambios" />
 
       <p className="text-[11px] text-ink-400 text-center">
         Enlace privado · no lo compartas fuera de tu equipo.

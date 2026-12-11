@@ -21,6 +21,7 @@ import { es } from 'date-fns/locale';
 import PostForm from './PostForm.jsx';
 import CommentThread from './CommentThread.jsx';
 import HistorialModal from './HistorialModal.jsx';
+import HistorialCliente from './HistorialCliente.jsx';
 import CopyButton from './CopyButton.jsx';
 import useBodyScrollLock from '../lib/useBodyScrollLock.js';
 import { removePublicacion, updatePublicacion, addPublicacion, selectedPostIdStore } from '../stores/publicaciones.js';
@@ -82,6 +83,7 @@ export default function EditPostModal({ clientes = [], currentUser = null }) {
       setMotivoError('');
       setEnlacePanel(false);
       setEnlaceError('');
+      setHistorialAbierto(Boolean(p?._abrirHistorial));
       // Mantener selectedPostId sincronizado para que CommentThread sepa qué
       // publicación está abierta.
       selectedPostIdStore.set(p?.id ?? null);
@@ -545,7 +547,12 @@ export default function EditPostModal({ clientes = [], currentUser = null }) {
         <div className="grid grid-cols-1 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x divide-ink-100">
           <div className="lg:col-span-3">
             {cliente ? (
-              <PostReadOnly post={post} clientes={clientes} />
+              <>
+                <PostReadOnly post={post} clientes={clientes} />
+                <div className="px-5 pb-5">
+                  <HistorialCliente items={historial} titulo="Tus cambios" />
+                </div>
+              </>
             ) : (
               <PostForm
                 key={`${post.id}-${post.estado}`}

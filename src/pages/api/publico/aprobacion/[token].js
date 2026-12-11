@@ -70,6 +70,31 @@ async function buscarPorToken(token) {
   return { post };
 }
 
+/**
+ * Historial seguro para el cliente: solo cambios de estado y el motivo que
+ * escribió al pedir cambios. Nunca devuelve usuarios, ids internos ni ediciones
+ * del equipo.
+ */
+async function historialDe(publicacionId) {
+  if (!publicacionId || !tokenServidor()) return [];
+  const r = await directusFetch({
+    path: '/items/actividad',
+    token: tokenServidor(),
+    search: {
+      'filter[publicacion_id][_eq]': publicacionId,
+      'filter[tipo][_eq]': 'estado',
+      fields: 'id,tipo,estado_anterior,estado_nuevo,motivo,fecha_creacion',
+      sort: '-fecha_creacion',
+      limit: '50',
+    },
+  });
+  if (!r.ok) {
+    console.warn('[publico/aprobacion historial]', r.status, r.raw);
+    return [];
+  }
+  return r.data ?? [];
+}
+
 export async function GET({ params }) {
   const token = String(params?.token ?? '').trim();
   if (!/^[0-9a-f]{32}$/i.test(token)) return json({ error: 'Enlace no válido.' }, 404);
@@ -84,6 +109,20 @@ export async function GET({ params }) {
   const disenos = (Array.isArray(post.diseno_slides) ? post.diseno_slides : [])
     .map(urlArchivo)
     .filter(Boolean);
+
+  const historial = await historialDe(post.id);
+  // Si el historial no tiene eventos (p. ej. una solicitud antigua hecha
+  // antes de activar la auditoría), el motivo vigente sigue siendo útil.
+  if (historial.length === 0 && post.motivo_rechazo) {
+    historial.push({
+      id: null,
+      tipo: 'estado',
+      estado_anterior: null,
+      estado_nuevo: post.estado,
+      motivo: post.motivo_rechazo,
+      fecha_creacion: post.fecha_actualizacion ?? null,
+    });
+  }
 
   return json({
     cliente: post.cliente_id?.nombre ?? '',
@@ -103,6 +142,7 @@ export async function GET({ params }) {
     disenos,
     estado: post.estado,
     motivo: post.motivo_rechazo ?? null,
+    historial,
   });
 }
 
@@ -173,6 +213,10 @@ export async function POST({ params, request }) {
     usuario: null,
   });
 
+  // La caché de Directus puede devolver el historial anterior justo después
+  // de escribir el evento; se limpia antes de leerlo para la respuesta.
+  await clearDirectusCache(tokenServidor());
+
   // Notificamos como si actuara el cliente (para que el equipo se entere).
   await notificarEstado({
     actor: { role: { name: 'Cliente' }, first_name: 'Cliente' },
@@ -181,5 +225,6 @@ export async function POST({ params, request }) {
     nuevo: destino,
   });
 
-  return json({ ok: true, estado: destino });
+  const historial = await historialDe(post.id);
+  return json({ ok: true, estado: destino, historial });
 }

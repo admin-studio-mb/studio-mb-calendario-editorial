@@ -14,6 +14,7 @@ import { escalaMarca } from '../lib/marca.js';
 import { redNombre } from '../lib/redes.js';
 import { hashtagsACadena } from '../lib/textos.js';
 import DesignCarousel from './DesignCarousel.jsx';
+import HistorialCliente from './HistorialCliente.jsx';
 
 const ESTADO_LABEL = {
   revision: 'Pendiente de confirmar texto',
@@ -47,6 +48,7 @@ function fechaLabel(valor) {
 
 function Tarjeta({ item }) {
   const [estado, setEstado] = useState(item.estado);
+  const [historial, setHistorial] = useState(Array.isArray(item.historial) ? item.historial : []);
   const [panel, setPanel] = useState(false);
   const [motivo, setMotivo] = useState('');
   const [cambio, setCambio] = useState('texto');
@@ -81,6 +83,7 @@ function Tarjeta({ item }) {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? `Error ${res.status}`);
       setEstado(data.estado ?? estado);
+      if (Array.isArray(data.historial)) setHistorial(data.historial);
       setPanel(false);
       setMotivo('');
       setAviso(
@@ -140,6 +143,8 @@ function Tarjeta({ item }) {
             </div>
           </div>
         )}
+
+        <HistorialCliente items={historial} titulo="Tus cambios" limite={3} />
       </div>
 
       {(aviso || error) && (

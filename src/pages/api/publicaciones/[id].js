@@ -217,6 +217,10 @@ export async function PATCH({ params, request, locals }) {
     });
   }
 
+  // La caché de Directus puede devolver el historial anterior justo después
+  // de escribir los eventos. El modal recarga el historial al terminar.
+  await clearDirectusCache(token);
+
   return json(r.data);
 }
 

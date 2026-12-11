@@ -453,6 +453,14 @@ export default function PendientesView({ initialPosts = [], clientes = [], curre
           <div className="flex items-center gap-2 flex-wrap pt-1">
             <button
               type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('studio-mb:edit-post', { detail: { ...post, _abrirHistorial: true } }))}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-ink-700 hover:bg-ink-50 border border-ink-200 transition"
+            >
+              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg>
+              Historial
+            </button>
+            <button
+              type="button"
               onClick={() => window.dispatchEvent(new CustomEvent('studio-mb:edit-post', { detail: post }))}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-ink-700 hover:bg-ink-50 border border-ink-200 transition"
             >
