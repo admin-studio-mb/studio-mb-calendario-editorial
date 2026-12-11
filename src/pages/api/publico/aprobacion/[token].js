@@ -223,6 +223,7 @@ export async function POST({ params, request }) {
     publicacion: post,
     anterior: post.estado,
     nuevo: destino,
+    motivo: payload.motivo_rechazo ?? motivo,
   });
 
   const historial = await historialDe(post.id);

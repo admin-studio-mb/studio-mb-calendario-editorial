@@ -190,6 +190,7 @@ export async function PATCH({ params, request, locals }) {
       publicacion: { ...prev, id },
       anterior: prev.estado,
       nuevo: body.estado,
+      motivo: payload.motivo_rechazo ?? null,
     });
   }
 

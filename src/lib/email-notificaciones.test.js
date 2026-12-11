@@ -58,6 +58,32 @@ describe('email de notificaciones', () => {
     expect(texto).not.toContain('<div');
   });
 
+  it('incluye el texto completo de los cambios pedidos, sin truncar', () => {
+    const motivo = 'Cambiar el titular por uno más corto.\nY quitar la segunda frase <sin tocar el resto>.';
+    const html = construirEmailNotificacion({
+      titulo: 'El cliente pidió cambios en el texto',
+      contexto: { ...contexto, motivo },
+    });
+    expect(html).toContain('Cambios pedidos por el cliente');
+    expect(html).toContain('Cambiar el titular por uno más corto.');
+    expect(html).toContain('Y quitar la segunda frase');
+    expect(html).toContain('&lt;sin tocar el resto&gt;');
+    expect(html).not.toContain('<sin tocar el resto>');
+    expect(html).not.toContain('…');
+  });
+
+  it('el texto plano incluye los cambios completos', () => {
+    const motivo = 'Cambiar el titular por uno más corto.\nY quitar la segunda frase.';
+    const texto = construirTextoNotificacion({
+      titulo: 'El cliente pidió cambios en el texto',
+      contexto: { ...contexto, motivo },
+    });
+    expect(texto).toContain('Cambios pedidos por el cliente:');
+    expect(texto).toContain('Cambiar el titular por uno más corto.');
+    expect(texto).toContain('Y quitar la segunda frase.');
+    expect(texto).not.toContain('…');
+  });
+
   it('sin contexto sigue sirviendo para un comentario', () => {
     const html = construirEmailNotificacion({
       titulo: 'Nuevo comentario del equipo',

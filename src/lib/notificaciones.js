@@ -305,9 +305,10 @@ export async function notificarComentario({ autor, publicacion, texto }) {
 
 /**
  * Notifica un cambio de estado relevante.
- * @param {object} opts { actor, publicacion, anterior, nuevo }
+ * @param {object} opts { actor, publicacion, anterior, nuevo, motivo }
+ * `motivo` es el texto completo que escribió el cliente al pedir cambios.
  */
-export async function notificarEstado({ actor, publicacion, anterior, nuevo }) {
+export async function notificarEstado({ actor, publicacion, anterior, nuevo, motivo = null }) {
   try {
     if (!publicacion) return;
     const etiqueta = etiquetaPublicacion(publicacion);
@@ -370,10 +371,14 @@ export async function notificarEstado({ actor, publicacion, anterior, nuevo }) {
     const anteriorLabel = ESTADO_LABEL[anterior] ?? anterior ?? '—';
     const nuevoLabel = ESTADO_LABEL[nuevo] ?? nuevo ?? '—';
     const clienteNombre = await nombreCliente(clienteId);
+    const motivoTexto = String(motivo ?? '').trim();
     const cuerpo = [
       etiqueta,
       `${anteriorLabel} → ${nuevoLabel}`,
       clienteNombre ? `Cliente: ${clienteNombre}` : null,
+      // Se guarda también en la notificación para que el motivo no dependa
+      // de que el email llegue o de que el historial esté disponible.
+      motivoTexto ? `Cambios pedidos: ${motivoTexto}` : null,
     ].filter(Boolean).join(' · ');
 
     const email = {
@@ -383,6 +388,7 @@ export async function notificarEstado({ actor, publicacion, anterior, nuevo }) {
       nuevoClave: nuevo,
       mensaje: mensajeEstado(anterior, nuevo, actor),
       actor: actor ? nombreDe(actor) : '',
+      motivo: motivoTexto,
       publicacion: {
         tipo: publicacion.tipo_contenido || 'Publicación',
         formato: publicacion.formato || '',

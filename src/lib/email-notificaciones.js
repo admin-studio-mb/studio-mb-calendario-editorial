@@ -63,7 +63,7 @@ export function asuntoNotificacion({ titulo, contexto = null }) {
  * Cuerpo HTML del email.
  *
  * contexto = {
- *   anterior, nuevo, mensaje, actor,
+ *   anterior, nuevo, mensaje, actor, motivo,
  *   publicacion: { tipo, formato, red, fecha, fechaCorta, cliente, copy }
  * }
  */
@@ -106,6 +106,13 @@ export function construirEmailNotificacion({ titulo, cuerpo = '', enlace = null,
         </tr>
         <tr>
           <td style="padding:4px 18px 0;font:italic 13px/1.5 Georgia,serif;color:#57534e">“${esc(p.copy)}”</td>
+        </tr>` : ''}
+        ${contexto.motivo ? `
+        <tr>
+          <td style="padding:14px 18px 0;font:700 8px Arial,Helvetica,sans-serif;letter-spacing:1.2px;color:${SOFT};text-transform:uppercase">Cambios pedidos por el cliente</td>
+        </tr>
+        <tr>
+          <td style="padding:4px 18px 0;font:400 13px/1.6 Arial,Helvetica,sans-serif;color:#57534e;white-space:pre-wrap">${nl2br(contexto.motivo)}</td>
         </tr>` : ''}
         ${contexto.actor ? `
         <tr>
@@ -155,6 +162,7 @@ export function construirTextoNotificacion({ titulo, cuerpo = '', enlace = null,
       if (p.fecha) lineas.push(`Fecha: ${p.fecha}`);
       if (p.copy) lineas.push(`Copy: “${p.copy}”`);
     }
+    if (contexto.motivo) lineas.push('', `Cambios pedidos por el cliente:\n${contexto.motivo}`);
     if (contexto.actor) lineas.push(`Cambio realizado por: ${contexto.actor}`);
   }
   if (enlace) lineas.push('', `Abrir: ${enlace}`);
