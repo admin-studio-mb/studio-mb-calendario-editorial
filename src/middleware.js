@@ -54,7 +54,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
         headers: { 'Content-Type': 'application/json' },
       });
     }
-    return redirect(`/login?next=${encodeURIComponent(url.pathname)}`);
+    return redirect(`/login?next=${encodeURIComponent(url.pathname + url.search)}`);
   }
 
   return next();
