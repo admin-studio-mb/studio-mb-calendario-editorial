@@ -1,0 +1,23 @@
+{
+  "name": "Studio mb. Calendario",
+  "short_name": "Calendario",
+  "description": "Calendario editorial de Studio mb.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#f7f7f8",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
