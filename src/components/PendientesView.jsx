@@ -53,7 +53,6 @@ export default function PendientesView({ initialPosts = [], clientes = [], curre
   // Pedir cambios exige motivo: guardamos el post y el estado destino.
   const [motivoPara, setMotivoPara] = useState(null);
   const [motivoTo, setMotivoTo] = useState('en_diseno');
-  const [motivo, setMotivo] = useState('');
   const [motivoErr, setMotivoErr] = useState('');
   const [enlaceBusy, setEnlaceBusy] = useState(null);
   const [loteBusy, setLoteBusy] = useState(false);
@@ -217,7 +216,6 @@ export default function PendientesView({ initialPosts = [], clientes = [], curre
       }
       setPosts((arr) => arr.filter((p) => p.id !== post.id));
       setMotivoPara(null);
-      setMotivo('');
       setMotivoErr('');
       setAviso(`✓ ${post.tipo_contenido || 'Publicación'} del ${fechaLabel(post)} actualizada.`);
       setTimeout(() => setAviso(''), 3000);
@@ -261,7 +259,7 @@ export default function PendientesView({ initialPosts = [], clientes = [], curre
     setTimeout(() => setAviso(''), 3000);
   }
 
-  function Acciones({ post }) {
+  function Acciones({ post, onPedirCambios }) {
     const acciones = transicionesPermitidas(post.estado, currentUser, post);
     if (acciones.length === 0) {
       return <span className="text-xs text-ink-400">Sin acciones para tu rol</span>;
@@ -280,10 +278,7 @@ export default function PendientesView({ initialPosts = [], clientes = [], curre
                 || (post.estado === 'revision_conjunta'
                   && (a.to === 'borrador' || a.to === 'en_diseno'));
               if (esRechazo) {
-                setMotivo('');
-                setMotivoErr('');
-                setMotivoTo(a.to);
-                setMotivoPara(post);
+                onPedirCambios(a.to);
                 return;
               }
               cambiarEstado(post, a.to);
@@ -298,8 +293,24 @@ export default function PendientesView({ initialPosts = [], clientes = [], curre
   }
 
   function Tarjeta({ post }) {
+    // El motivo vive dentro de la tarjeta, no en el padre. Así, al escribir,
+    // solo se vuelve a pintar esta tarjeta y el textarea conserva el foco.
+    const [motivo, setMotivo] = useState('');
     const disenos = disenoImagenes(post);
     const slides = Array.isArray(post.imagenes_fondo) ? post.imagenes_fondo : [];
+
+    function abrirMotivo(destino) {
+      setMotivo('');
+      setMotivoErr('');
+      setMotivoTo(destino);
+      setMotivoPara(post);
+    }
+
+    function cerrarMotivo() {
+      setMotivo('');
+      setMotivoErr('');
+      setMotivoPara(null);
+    }
     return (
       <article className="card overflow-hidden">
         <div className="p-4 space-y-4">
@@ -430,7 +441,7 @@ export default function PendientesView({ initialPosts = [], clientes = [], curre
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => { setMotivoPara(null); setMotivo(''); setMotivoErr(''); }}
+                    onClick={cerrarMotivo}
                     disabled={busy === post.id}
                     className="px-3 py-1.5 rounded-lg text-xs font-medium text-ink-600 hover:bg-white transition disabled:opacity-50"
                   >
@@ -488,7 +499,7 @@ export default function PendientesView({ initialPosts = [], clientes = [], curre
                 </button>
               </>
             )}
-            <Acciones post={post} />
+            <Acciones post={post} onPedirCambios={abrirMotivo} />
           </div>
         </div>
       </article>
