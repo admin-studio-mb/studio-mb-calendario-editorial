@@ -295,7 +295,9 @@ export async function notificarComentario({ autor, publicacion, texto }) {
       tipo: 'comentario',
       titulo,
       cuerpo,
-      url: '/dashboard',
+      url: publicacion.id
+        ? `/dashboard?post=${encodeURIComponent(publicacion.id)}`
+        : '/dashboard',
       publicacionId: publicacion.id ?? null,
     });
   } catch (err) {
@@ -367,6 +369,12 @@ export async function notificarEstado({ actor, publicacion, anterior, nuevo, mot
     // Copia fija (Iván por defecto): recibe también los avisos cuyo
     // destinatario natural es el cliente. Se respetan sus preferencias.
     usuarios = unirUsuarios(usuarios, await usuariosCopiaEstado());
+
+    // El aviso siempre debe abrir la publicación concreta, no solo el
+    // calendario. El client puede encontrar el post por su id en /dashboard.
+    if (publicacion.id) {
+      url = `/dashboard?post=${encodeURIComponent(publicacion.id)}`;
+    }
 
     const anteriorLabel = ESTADO_LABEL[anterior] ?? anterior ?? '—';
     const nuevoLabel = ESTADO_LABEL[nuevo] ?? nuevo ?? '—';

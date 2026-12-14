@@ -9,6 +9,7 @@
 // ============================================================================
 
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 
@@ -80,7 +81,15 @@ export default function Notificaciones() {
   }, [open]);
 
   async function marcarLeida(n) {
+    const publicacionId = typeof n.publicacion_id === 'object'
+      ? n.publicacion_id?.id
+      : n.publicacion_id;
+    const destino = publicacionId
+      ? `/dashboard?post=${encodeURIComponent(publicacionId)}`
+      : (n.url || '/dashboard');
+
     setItems((arr) => arr.filter((x) => x.id !== n.id));
+    setOpen(false);
     try {
       await fetch('/api/notificaciones', {
         method: 'POST',
@@ -88,7 +97,7 @@ export default function Notificaciones() {
         body: JSON.stringify({ id: n.id }),
       });
     } catch { /* noop */ }
-    if (n.url) window.location.href = n.url;
+    window.location.assign(destino);
   }
 
   async function marcarTodas() {
@@ -127,10 +136,10 @@ export default function Notificaciones() {
         )}
       </button>
 
-      {open && (
+      {open && typeof document !== 'undefined' && createPortal(
         <div
           ref={panelRef}
-          className="fixed bottom-24 left-4 z-50 w-80 max-h-[60vh] overflow-y-auto bg-white rounded-xl border border-ink-100 shadow-pop"
+          className="fixed bottom-24 left-4 z-[100] w-80 max-w-[calc(100vw-2rem)] max-h-[60vh] overflow-y-auto bg-white rounded-xl border border-ink-100 shadow-pop"
         >
           <header className="sticky top-0 bg-white flex items-center justify-between px-4 py-3 border-b border-ink-100">
             <p className="text-sm font-semibold text-ink-900">Notificaciones</p>
@@ -174,7 +183,8 @@ export default function Notificaciones() {
               ))}
             </ul>
           )}
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

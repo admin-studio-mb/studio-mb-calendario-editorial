@@ -45,7 +45,12 @@ const TONO_CLASSES = {
   indigo: 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border-indigo-200',
 };
 
-export default function EditPostModal({ clientes = [], currentUser = null }) {
+export default function EditPostModal({
+  clientes = [],
+  currentUser = null,
+  initialPosts = [],
+  initialPostId = null,
+}) {
   const [post, setPost] = useState(null);
   useBodyScrollLock(Boolean(post));
   const [quickSaving, setQuickSaving] = useState(false);
@@ -74,23 +79,34 @@ export default function EditPostModal({ clientes = [], currentUser = null }) {
 
   const cliente = esCliente(currentUser);
 
+  function abrirPost(p) {
+    setPost(p);
+    setDuplicando(false);
+    setMotivoPanel(false);
+    setMotivoError('');
+    setEnlacePanel(false);
+    setEnlaceError('');
+    setHistorialAbierto(Boolean(p?._abrirHistorial));
+    // Mantener selectedPostId sincronizado para que CommentThread sepa qué
+    // publicación está abierta.
+    selectedPostIdStore.set(p?.id ?? null);
+  }
+
   useEffect(() => {
     function onEdit(ev) {
-      const p = ev.detail ?? null;
-      setPost(p);
-      setDuplicando(false);
-      setMotivoPanel(false);
-      setMotivoError('');
-      setEnlacePanel(false);
-      setEnlaceError('');
-      setHistorialAbierto(Boolean(p?._abrirHistorial));
-      // Mantener selectedPostId sincronizado para que CommentThread sepa qué
-      // publicación está abierta.
-      selectedPostIdStore.set(p?.id ?? null);
+      abrirPost(ev.detail ?? null);
     }
     window.addEventListener('studio-mb:edit-post', onEdit);
     return () => window.removeEventListener('studio-mb:edit-post', onEdit);
   }, []);
+
+  // Enlaces de notificaciones y emails: /dashboard?post=<id> abre el detalle
+  // correcto al cargar la página, sin depender de que el usuario lo busque.
+  useEffect(() => {
+    if (!initialPostId) return;
+    const encontrado = (initialPosts ?? []).find((p) => p.id === initialPostId);
+    if (encontrado) abrirPost(encontrado);
+  }, [initialPostId]);
 
   // Cargar historial al abrir una publicación.
   useEffect(() => {

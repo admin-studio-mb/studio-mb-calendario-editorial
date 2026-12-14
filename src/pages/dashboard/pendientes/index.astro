@@ -48,6 +48,7 @@ const clienteActivo = cookieCliente && clientes.some((c) => c.id === cookieClien
   : null;
 const publicaciones = (rPosts.ok && Array.isArray(rPosts.data) ? rPosts.data : [])
   .filter((p) => !clienteActivo || p.cliente_id === clienteActivo);
+const initialPostId = Astro.url.searchParams.get('post');
 ---
 <Layout title="Pendientes · Studio mb" user={user}>
   <header class="mb-8">
@@ -66,5 +67,11 @@ const publicaciones = (rPosts.ok && Array.isArray(rPosts.data) ? rPosts.data : [
 
   {/* El modal de detalle (fotos, textos y comentarios) también aquí:
       Pendientes lanza el evento 'studio-mb:edit-post' con "Ver completo". */}
-  <EditPostModal client:load clientes={clientes} currentUser={user} />
+  <EditPostModal
+    client:load
+    clientes={clientes}
+    currentUser={user}
+    initialPosts={publicaciones}
+    initialPostId={initialPostId}
+  />
 </Layout>

@@ -65,6 +65,7 @@ const initialFeed = publicacionesVisibles.slice(0, 9);
 
 // Preferencias de UI del usuario (panel "Nueva publicación" fijo o modal).
 const prefs = normalizarPrefs(user?.preferencias);
+const initialPostId = Astro.url.searchParams.get('post');
 ---
 <Layout title="Calendario · Studio mb" user={user}>
   {/* Hero */}
@@ -90,5 +91,11 @@ const prefs = normalizarPrefs(user?.preferencias);
     clienteActivo={clienteActivo}
   />
 
-  <EditPostModal client:load clientes={clientes} currentUser={user} />
+  <EditPostModal
+    client:load
+    clientes={clientes}
+    currentUser={user}
+    initialPosts={publicaciones}
+    initialPostId={initialPostId}
+  />
 </Layout>
